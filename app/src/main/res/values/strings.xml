@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BZU VPN</string>
+    <string name="tile_label">BZU VPN</string>
+
+    <string name="channel_status">VPN status</string>
+    <string name="channel_status_desc">Ongoing notification while the tunnel is running</string>
+    <string name="channel_alerts">Alerts</string>
+    <string name="channel_alerts_desc">Connection problems and important messages</string>
+
+    <string name="notif_connected">Connected</string>
+    <string name="notif_connecting">Connecting…</string>
+    <string name="notif_disconnecting">Disconnecting…</string>
+    <string name="notif_disconnected">Not connected</string>
+    <string name="notif_error">Connection error</string>
+    <string name="notif_disconnect">Disconnect</string>
+    <string name="notif_connect">Connect</string>
+
+    <string name="vpn_permission_title">VPN permission</string>
+    <string name="vpn_permission_needed">BZU VPN needs permission to create a VPN connection.</string>
+</resources>
