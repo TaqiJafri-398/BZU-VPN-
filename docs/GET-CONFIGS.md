@@ -18,14 +18,54 @@ Good news: there are two routes that take about two minutes each, and both are f
 bash scripts/get-warp-config.sh
 ```
 
+**You do not download this file from anywhere** — the script creates it, because a
+WireGuard config is just a key pair plus an endpoint, and the key pair must be
+generated on your device. Nothing to sign up for, no account, no card.
+
 What it does:
 
 1. downloads `wgcf` (MIT, unofficial CLI — <https://github.com/ViRb3/wgcf>),
 2. registers an anonymous free WARP device with Cloudflare,
-3. writes `bzu-warp/bzu-vpn-warp.conf` — a plain WireGuard profile.
+3. writes **`bzu-warp/bzu-vpn-warp.conf`** in the folder you ran it from — the script
+   prints the absolute path at the end (`Config file : …`).
 
-Then get that file onto the phone (email it to yourself, or run the script inside
-Termux on the phone) and import it: **BZU VPN → Servers → Add → Choose .conf file**.
+### Phone only, no computer (Termux)
+
+1. Install **Termux** (F-Droid or Play Store) and open it.
+2. Paste this — it downloads the script and runs it:
+
+```bash
+pkg install -y curl
+curl -fsSL https://raw.githubusercontent.com/TaqiJafri-398/BZU-VPN-/main/scripts/get-warp-config.sh | bash
+```
+
+3. The file is now `~/bzu-warp/bzu-vpn-warp.conf` **on the phone**. Copy it somewhere
+   the app's file picker can see, then import it:
+
+```bash
+termux-setup-storage        # tap Allow
+cp ~/bzu-warp/bzu-vpn-warp.conf /sdcard/Download/
+```
+
+4. BZU VPN → **Servers → Add → Choose .conf file → Downloads → bzu-vpn-warp.conf**.
+
+No file picker handy? Print the config instead and paste it:
+
+```bash
+bash ~/get-warp-config.sh --print     # or: cat ~/bzu-warp/bzu-vpn-warp.conf
+```
+
+select the text between the dotted lines, copy it, then in the app choose
+**Add → Paste config → Paste**.
+
+### On a PC instead
+
+Run the script on the PC, then send the resulting `bzu-warp/bzu-vpn-warp.conf` to the
+phone — email, WhatsApp to yourself, Google Drive, USB — and open it with
+**Choose .conf file**. On Windows use WSL or Git Bash (plain `cmd` has no `bash`), or
+download `wgcf_<version>_windows_amd64.exe` from the
+[wgcf releases page](https://github.com/ViRb3/wgcf/releases) and run
+`wgcf register` then `wgcf generate` — that leaves `wgcf-profile.conf` in the same folder.
 
 **Verify it works:** while connected, open <https://cloudflare.com/cdn-cgi/trace> in the
 phone browser — the last line must read `warp=on`.
