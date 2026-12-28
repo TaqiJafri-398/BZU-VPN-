@@ -88,10 +88,19 @@ Or let CI do it: every push runs `.github/workflows/build-apk.yml` and uploads
    subscription links, or turn on split tunnelling in Settings.
 
 > **Where are the free servers?** A VPN client needs a peer, and servers cost
-> money to run — shipping someone else’s keys in an APK is unsafe and usually
-> illegal. See **[docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)** for the free and
-> cheap ways to get a config (own VPS with wg-easy, free cloud tiers, trials,
-> subscription links, or an existing VPN subscription).
+> money to run — shipping someone else's keys in an APK is unsafe and usually
+> illegal. Two scripts in this repo get you a real, working config right now:
+>
+> ```bash
+> # A) free Cloudflare WARP config — no server, no card, no account
+> bash scripts/get-warp-config.sh
+>
+> # B) your own WireGuard server on a VPS (Oracle free tier, a €3 box, …)
+> sudo bash scripts/setup-wireguard-server.sh
+> ```
+>
+> Full walkthrough, firewall gotchas and alternatives (trials, subscription
+> links, an existing VPN subscription): **[docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)**.
 
 ## Project structure
 
