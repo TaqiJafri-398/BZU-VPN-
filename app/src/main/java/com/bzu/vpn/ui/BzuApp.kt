@@ -23,10 +23,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bzu.vpn.data.Developer
 import com.bzu.vpn.data.ServerRepository
 import com.bzu.vpn.data.SettingsRepository
+import com.bzu.vpn.data.SharedConfigRepository
 import com.bzu.vpn.ui.components.GradientBackdrop
 import com.bzu.vpn.ui.screens.HomeScreen
 import com.bzu.vpn.ui.screens.ServersScreen
@@ -38,6 +41,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun BzuApp(onConnectRequested: () -> Unit) {
+    val context = LocalContext.current
     val state by VpnManager.state.collectAsStateWithLifecycle()
     val servers by ServerRepository.servers.collectAsStateWithLifecycle()
     val selectedId by ServerRepository.selectedId.collectAsStateWithLifecycle()
@@ -45,17 +49,30 @@ fun BzuApp(onConnectRequested: () -> Unit) {
     val splitTunnel by SettingsRepository.splitTunnel.collectAsStateWithLifecycle()
     val excluded by SettingsRepository.excludedPackages.collectAsStateWithLifecycle()
     val logs by VpnManager.logs.collectAsStateWithLifecycle()
+    val sharedCount by SharedConfigRepository.sharedCount.collectAsStateWithLifecycle()
+    val sharedSyncing by SharedConfigRepository.syncing.collectAsStateWithLifecycle()
+    val sharedLastSyncAt by SharedConfigRepository.lastSyncAt.collectAsStateWithLifecycle()
 
     var tab by remember { mutableStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     var showAppPicker by remember { mutableStateOf(false) }
+    var showAdmin by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        SharedConfigRepository.init(context)
+        if (SharedConfigRepository.shouldAutoSync()) {
+            val before = ServerRepository.servers.value.size
+            val outcome = SharedConfigRepository.sync()
+            if (before == 0 && ServerRepository.servers.value.isNotEmpty()) message = outcome
+        }
+    }
 
     LaunchedEffect(message) {
         val current = message
@@ -114,6 +131,7 @@ fun BzuApp(onConnectRequested: () -> Unit) {
                         },
                         onOpenSettings = { tab = 2 },
                         onDismissError = { VpnManager.dismissError() },
+                        onContactDeveloper = { Developer.openWhatsApp(context) },
                     )
 
                     1 -> ServersScreen(
@@ -162,6 +180,17 @@ fun BzuApp(onConnectRequested: () -> Unit) {
                         onOpenAppPicker = { showAppPicker = true },
                         onShowLogs = { showLogs = true },
                         onShowHelp = { showHelp = true },
+                        sharedCount = sharedCount,
+                        sharedSyncing = sharedSyncing,
+                        sharedLastSyncAt = sharedLastSyncAt,
+                        onSyncShared = {
+                            scope.launch {
+                                val result = SharedConfigRepository.sync(force = true)
+                                message = result
+                            }
+                        },
+                        onOpenAdmin = { showAdmin = true },
+                        onContactDeveloper = { Developer.openWhatsApp(context) },
                     )
                 }
             }
@@ -202,5 +231,12 @@ fun BzuApp(onConnectRequested: () -> Unit) {
 
     if (showHelp) {
         HelpDialog(onDismiss = { showHelp = false })
+    }
+
+    if (showAdmin) {
+        AdminPanelDialog(
+            onDismiss = { showAdmin = false },
+            onMessage = { message = it },
+        )
     }
 }

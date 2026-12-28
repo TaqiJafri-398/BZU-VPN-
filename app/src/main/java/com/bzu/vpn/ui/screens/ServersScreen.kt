@@ -254,9 +254,13 @@ private fun ServerRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = server.endpoint.ifBlank { "WireGuard peer" },
+                    text = if (server.isShared) {
+                        "Free server · " + server.endpoint.ifBlank { "shared by the developer" }
+                    } else {
+                        server.endpoint.ifBlank { "WireGuard peer" }
+                    },
                     style = MaterialTheme.typography.bodySmall,
-                    color = BzuColors.TextLo,
+                    color = if (server.isShared) BzuColors.Mint.copy(alpha = 0.9f) else BzuColors.TextLo,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
