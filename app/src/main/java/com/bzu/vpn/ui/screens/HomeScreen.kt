@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bzu.vpn.data.Developer
 import com.bzu.vpn.model.ServerProfile
 import com.bzu.vpn.ui.components.MetricTile
 import com.bzu.vpn.ui.components.Panel
@@ -61,6 +62,7 @@ fun HomeScreen(
     onAddServer: () -> Unit,
     onOpenSettings: () -> Unit,
     onDismissError: () -> Unit,
+    onContactDeveloper: () -> Unit = {},
 ) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.connectedAt, state.status) {
@@ -160,6 +162,25 @@ fun HomeScreen(
 
         Spacer(Modifier.height(18.dp))
         FeatureChips()
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "Developed by ${Developer.BRAND}",
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onContactDeveloper),
+            style = MaterialTheme.typography.bodySmall,
+            color = BzuColors.TextLo,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = Developer.INSTITUTE,
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelSmall,
+            color = BzuColors.TextLo.copy(alpha = 0.7f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
         Spacer(Modifier.height(24.dp))
     }
 }

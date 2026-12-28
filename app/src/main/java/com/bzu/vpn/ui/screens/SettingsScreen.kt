@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.bzu.vpn.BuildConfig
+import com.bzu.vpn.data.Developer
 import com.bzu.vpn.ui.components.ActionRow
 import com.bzu.vpn.ui.components.Panel
 import com.bzu.vpn.ui.components.SectionLabel
@@ -39,6 +41,12 @@ fun SettingsScreen(
     onOpenAppPicker: () -> Unit,
     onShowLogs: () -> Unit,
     onShowHelp: () -> Unit,
+    sharedCount: Int = 0,
+    sharedSyncing: Boolean = false,
+    sharedLastSyncAt: Long = 0L,
+    onSyncShared: () -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
+    onContactDeveloper: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -127,9 +135,105 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(18.dp))
+        SectionLabel("Free servers for everyone")
+        Spacer(Modifier.height(8.dp))
+        Panel(modifier = Modifier.fillMaxWidth()) {
+            ActionRow(
+                title = when {
+                    sharedSyncing -> "Looking for servers…"
+                    sharedCount > 0 -> "$sharedCount free server(s) available"
+                    else -> "Get free servers"
+                },
+                subtitle = "Published by the developer · last checked ${checkedLabel(sharedLastSyncAt)}",
+                onClick = onSyncShared,
+            )
+        }
+
+        Spacer(Modifier.height(18.dp))
+        SectionLabel("Developer")
+        Spacer(Modifier.height(8.dp))
+        Panel(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(BzuColors.CardHi, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "MT",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = BzuColors.TextHi,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = Developer.NAME,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = BzuColors.TextHi,
+                    )
+                    Text(
+                        text = Developer.ROLE,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = BzuColors.TextLo,
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            Spacer(Modifier.height(12.dp))
+            DetailLine(label = "Reg No", value = Developer.REG_NO)
+            Spacer(Modifier.height(6.dp))
+            DetailLine(label = "Institute", value = Developer.INSTITUTE)
+            Spacer(Modifier.height(6.dp))
+            DetailLine(label = "Email", value = Developer.EMAIL)
+            Spacer(Modifier.height(10.dp))
+            ActionRow(
+                title = "Contact ${Developer.CONTACT}",
+                subtitle = "Tap to open the WhatsApp chat",
+                onClick = onContactDeveloper,
+            )
+            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            ActionRow(
+                title = "Admin panel",
+                subtitle = "Developer sign-in · publish servers for every user",
+                onClick = onOpenAdmin,
+            )
+        }
+
+        Spacer(Modifier.height(18.dp))
         AboutCard()
 
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = BzuColors.TextLo,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = BzuColors.TextHi,
+        )
+    }
+}
+
+private fun checkedLabel(timestamp: Long): String {
+    if (timestamp <= 0L) return "never"
+    val minutes = (System.currentTimeMillis() - timestamp) / 60_000L
+    return when {
+        minutes < 1L -> "just now"
+        minutes < 60L -> "$minutes min ago"
+        minutes < 1_440L -> "${minutes / 60L} h ago"
+        else -> "${minutes / 1_440L} d ago"
     }
 }
 
@@ -177,6 +281,13 @@ private fun AboutCard() {
                 "Jason A. Donenfeld.",
             style = MaterialTheme.typography.bodySmall,
             color = BzuColors.TextLo,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Designed and developed by ${Developer.NAME} (${Developer.BRAND}) · " +
+                Developer.INSTITUTE,
+            style = MaterialTheme.typography.bodySmall,
+            color = BzuColors.TextMid,
         )
         Spacer(Modifier.height(8.dp))
         Row(

@@ -10,6 +10,11 @@
   “Apna Tunnel Lite” style apps — but open source, ad-free, and it never phones home.
 </p>
 
+<p align="center">
+  <b>Developed by Muhammad Taqi (Taqi Jafri)</b> · DVM-E-23-27 · FVS BZU Multan ·
+  <a href="https://wa.me/923077982214">0307 7982214</a>
+</p>
+
 ---
 
 ## Download & install
@@ -18,14 +23,15 @@ Prebuilt, installable APKs are published on the [Releases page](https://github.c
 
 | File | Size | Notes |
 | --- | --- | --- |
-| `BZU-VPN-1.0.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
-| `BZU-VPN-1.0.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
+| `BZU-VPN-1.1.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
+| `BZU-VPN-1.1.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
 
 1. Open the download link on your phone and install the APK (allow "install unknown apps" for
    your browser/file manager when asked).
-2. Open **BZU VPN → Servers → Add** and import a WireGuard config
-   (see [docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)).
-3. Tap the power button and accept Android's VPN permission dialog.
+2. Tap the power button and accept Android's VPN permission dialog — free servers
+   published by the developer are fetched automatically.
+3. Want your own server? **Servers → Add** imports a `.conf` file, pasted text or an
+   `https://` subscription link (see [docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)).
 
 ## What it is
 
@@ -54,6 +60,9 @@ traffic ever goes anywhere except to the server *you* choose.
 | 📶 **Kill switch semantics** | Routes are installed through the VPN interface; when the tunnel is up, non-tunnel traffic is blocked by Android |
 | 🧾 **Local logs** | Handshake/connect log stored in memory — nothing is uploaded |
 | ✈️ **Always-on VPN ready** | Works with Android’s system Always-on VPN / lockdown mode |
+| 🌍 **Free servers built in** | The developer publishes configs to `servers/shared.conf`; every install syncs them automatically, so “install → connect” works with no import |
+| 🔐 **Admin panel** | Developer sign-in inside the app to publish/replace the shared servers (see [docs/ADMIN.md](docs/ADMIN.md)) |
+| 💬 **Contact the developer** | Settings → Developer → tap the number to open a WhatsApp chat |
 
 ## Build it
 
@@ -87,20 +96,37 @@ Or let CI do it: every push runs `.github/workflows/build-apk.yml` and uploads
 4. Switch servers from the Servers tab (reconnects automatically), refresh
    subscription links, or turn on split tunnelling in Settings.
 
-> **Where are the free servers?** A VPN client needs a peer, and servers cost
-> money to run — shipping someone else's keys in an APK is unsafe and usually
-> illegal. Two scripts in this repo get you a real, working config right now:
+> **Where do the free servers come from?** The developer publishes them to
+> [`servers/shared.conf`](servers/shared.conf), which every install downloads
+> automatically (at most every 30 minutes, and on demand from
+> **Settings → Free servers for everyone**). You can still import anything you
+> like: a `.conf` file, pasted text, or an `https://` subscription link.
+>
+> Want to run your own instead? Two scripts in this repo produce a real, working
+> config in about a minute:
 >
 > ```bash
-> # A) free Cloudflare WARP config — no server, no card, no account
-> bash scripts/get-warp-config.sh
->
-> # B) your own WireGuard server on a VPS (Oracle free tier, a €3 box, …)
-> sudo bash scripts/setup-wireguard-server.sh
+> bash scripts/get-warp-config.sh            # free Cloudflare WARP, no server
+> sudo bash scripts/setup-wireguard-server.sh # your own VPS
 > ```
 >
-> Full walkthrough, firewall gotchas and alternatives (trials, subscription
-> links, an existing VPN subscription): **[docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)**.
+> Details, firewall gotchas and alternatives: **[docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)**.
+
+## Developer
+
+| | |
+| --- | --- |
+| Name | **Muhammad Taqi** (Taqi Jafri) |
+| Reg No | DVM-E-23-27 |
+| Contact | [0307 7982214](https://wa.me/923077982214) — tap to open a WhatsApp chat (also in app: Settings → Developer) |
+| Institute | Student at FVS BZU Multan |
+| Email | [taqijafri398@gmail.com](mailto:taqijafri398@gmail.com) |
+
+The in-app **admin panel** (Settings → Developer → Admin panel) lets the developer
+publish WireGuard configs for every user, with the login kept out of the UI and the
+GitHub publish token stored only on the developer's device.
+How it works, how to create the token, and the privacy caveats of sharing a config:
+**[docs/ADMIN.md](docs/ADMIN.md)**.
 
 ## Project structure
 

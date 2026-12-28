@@ -24,6 +24,10 @@ data class ServerProfile(
     val isSubscription: Boolean
         get() = source.startsWith(SOURCE_URL_PREFIX)
 
+    /** True for servers that the developer published to every install. */
+    val isShared: Boolean
+        get() = source == SOURCE_SHARED
+
     val subscriptionUrl: String?
         get() = if (isSubscription) source.removePrefix(SOURCE_URL_PREFIX) else null
 
@@ -39,6 +43,7 @@ data class ServerProfile(
     companion object {
         const val SOURCE_MANUAL = "manual"
         const val SOURCE_FILE = "file"
+        const val SOURCE_SHARED = "shared"
         const val SOURCE_URL_PREFIX = "url:"
 
         private val ENDPOINT_REGEX = Regex("(?im)^\\s*Endpoint\\s*=\\s*(\\S+)\\s*$")

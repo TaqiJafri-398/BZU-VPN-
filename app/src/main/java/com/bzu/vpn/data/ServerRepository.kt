@@ -123,6 +123,50 @@ object ServerRepository {
         RefreshOutcome(updated, message)
     }
 
+    /**
+     * Replaces every server that came from the developer's shared config file,
+     * leaving the user's own imports untouched. Returns how many are now shared.
+     */
+    fun replaceShared(profiles: List<ServerProfile>): Int {
+        val current = _servers.value
+        val kept = current.filterNot { it.isShared }
+        val merged = kept + profiles
+
+        val selectedId = _selectedId.value
+        val stillThere = selectedId != null && merged.any { it.id == selectedId }
+        commit(merged)
+
+        val nextSelected = when {
+            stillThere -> selectedId
+            kept.isNotEmpty() -> kept.first().id
+            profiles.isNotEmpty() -> profiles.first().id
+            else -> null
+        }
+        if (nextSelected != _selectedId.value) {
+            _selectedId.value = nextSelected
+            prefs?.selectedServerId = nextSelected
+        }
+        return profiles.size
+    }
+
+    /** Drops the developer's shared servers from this device. */
+    fun removeShared(): Int {
+        val current = _servers.value
+        val kept = current.filterNot { it.isShared }
+        val removed = current.size - kept.size
+        if (removed > 0) {
+            commit(kept)
+            if (kept.none { it.id == _selectedId.value }) {
+                val next = kept.firstOrNull()?.id
+                _selectedId.value = next
+                prefs?.selectedServerId = next
+            }
+        }
+        return removed
+    }
+
+    fun sharedCount(): Int = _servers.value.count { it.isShared }
+
     private fun commit(list: List<ServerProfile>) {
         _servers.value = list
         prefs?.servers = list
