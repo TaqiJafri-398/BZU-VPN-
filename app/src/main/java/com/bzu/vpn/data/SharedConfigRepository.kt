@@ -205,7 +205,7 @@ object SharedConfigRepository {
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             setRequestProperty("User-Agent", "BZU-VPN-Admin")
-            if (token.isNotBlank()) setRequestProperty("Authorization", "Bearer $token")
+            if (!token.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
