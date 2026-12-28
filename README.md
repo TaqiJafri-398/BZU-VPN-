@@ -12,6 +12,21 @@
 
 ---
 
+## Download & install
+
+Prebuilt, installable APKs are published on the [Releases page](https://github.com/TaqiJafri-398/BZU-VPN-/releases/latest):
+
+| File | Size | Notes |
+| --- | --- | --- |
+| `BZU-VPN-1.0.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
+| `BZU-VPN-1.0.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
+
+1. Open the download link on your phone and install the APK (allow "install unknown apps" for
+   your browser/file manager when asked).
+2. Open **BZU VPN → Servers → Add** and import a WireGuard config
+   (see [docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)).
+3. Tap the power button and accept Android's VPN permission dialog.
+
 ## What it is
 
 BZU VPN is a complete Android VPN app (Kotlin + Jetpack Compose) that:
