@@ -63,15 +63,22 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onDismissError: () -> Unit,
     onContactDeveloper: () -> Unit = {},
+    onCreateConfig: () -> Unit = {},
+    announcement: String = "",
+    trialHours: Int = 24,
 ) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(state.connectedAt, state.status) {
-        if (state.connectedAt <= 0L) return@LaunchedEffect
+    LaunchedEffect(selected?.id) {
         while (true) {
             now = System.currentTimeMillis()
             delay(1_000L)
         }
     }
+
+    val trialActive = selected?.hasTrial == true
+    val trialLeftMs = selected?.remainingMs(now) ?: 0L
+    val beyondTrial = selected?.isExpired(now) == true
+    val noConfigYet = serverCount == 0 || selected == null
 
     val session = if (state.connectedAt > 0L) Format.duration(now - state.connectedAt) else "00:00:00"
     val error = state.error
@@ -84,6 +91,11 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(12.dp))
         HeaderRow(onOpenSettings = onOpenSettings)
+
+        if (announcement.isNotBlank()) {
+            Spacer(Modifier.height(14.dp))
+            AnnouncementCard(text = announcement)
+        }
 
         Spacer(Modifier.height(18.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -108,6 +120,21 @@ fun HomeScreen(
             color = BzuColors.TextMid,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
+
+        if (trialActive) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = if (beyondTrial) {
+                    "Trial expired — create a new config"
+                } else {
+                    "Trial · ${Format.trialLeft(trialLeftMs)}"
+                },
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (beyondTrial) BzuColors.Rose else BzuColors.Mint,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
 
         Spacer(Modifier.height(18.dp))
         ServerCard(selected = selected, onClick = onOpenServers)
@@ -155,9 +182,24 @@ fun HomeScreen(
             )
         }
 
-        if (serverCount == 0) {
+        if (noConfigYet || beyondTrial) {
             Spacer(Modifier.height(16.dp))
-            FirstRunCard(onAddServer = onAddServer)
+            FirstRunCard(
+                trialHours = trialHours,
+                onCreateConfig = onCreateConfig,
+                onAddServer = onAddServer,
+            )
+        } else {
+            Spacer(Modifier.height(6.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = onCreateConfig) {
+                    Text(
+                        text = "Create new config",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BzuColors.Cyan,
+                    )
+                }
+            }
         }
 
         Spacer(Modifier.height(18.dp))
@@ -325,32 +367,69 @@ private fun ErrorCard(message: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun FirstRunCard(onAddServer: () -> Unit) {
+private fun FirstRunCard(
+    trialHours: Int,
+    onCreateConfig: () -> Unit,
+    onAddServer: () -> Unit,
+) {
     Panel(
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, BzuColors.Violet.copy(alpha = 0.35f), RoundedCornerShape(22.dp)),
     ) {
         Text(
-            text = "Add your first server",
+            text = "Create your free config",
             style = MaterialTheme.typography.titleMedium,
             color = BzuColors.TextHi,
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "Import a WireGuard .conf file, paste its text, or add an https subscription link. " +
-                "Everything stays on this device — no account, no ads, no tracking.",
+            text = "The app builds the WireGuard config for you — one tap, nothing to download. " +
+                if (trialHours > 0) {
+                    "Each config is valid for $trialHours hour(s); create a new one whenever it runs out."
+                } else {
+                    "Configs stay valid until you delete them."
+                },
             style = MaterialTheme.typography.bodySmall,
             color = BzuColors.TextMid,
         )
         Spacer(Modifier.height(12.dp))
         Button(
-            onClick = onAddServer,
+            onClick = onCreateConfig,
             colors = ButtonDefaults.buttonColors(containerColor = BzuColors.Violet),
             shape = RoundedCornerShape(14.dp),
         ) {
-            Text(text = "Add server")
+            Text(text = "Create config")
         }
+        Spacer(Modifier.height(6.dp))
+        TextButton(onClick = onAddServer) {
+            Text(
+                text = "Or import your own .conf file",
+                style = MaterialTheme.typography.labelMedium,
+                color = BzuColors.TextMid,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AnnouncementCard(text: String) {
+    Panel(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, BzuColors.Cyan.copy(alpha = 0.30f), RoundedCornerShape(18.dp)),
+    ) {
+        Text(
+            text = "📢  From the developer",
+            style = MaterialTheme.typography.labelSmall,
+            color = BzuColors.Cyan,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = BzuColors.TextMid,
+        )
     }
 }
 

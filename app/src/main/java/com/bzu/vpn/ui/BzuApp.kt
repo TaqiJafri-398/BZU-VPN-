@@ -1,5 +1,7 @@
 package com.bzu.vpn.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,10 +30,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bzu.vpn.BuildConfig
 import com.bzu.vpn.data.Developer
+import com.bzu.vpn.data.RemoteConfigRepository
 import com.bzu.vpn.data.ServerRepository
 import com.bzu.vpn.data.SettingsRepository
-import com.bzu.vpn.data.SharedConfigRepository
+import com.bzu.vpn.model.ServerProfile
 import com.bzu.vpn.ui.components.GradientBackdrop
 import com.bzu.vpn.ui.screens.HomeScreen
 import com.bzu.vpn.ui.screens.ServersScreen
@@ -49,16 +55,17 @@ fun BzuApp(onConnectRequested: () -> Unit) {
     val splitTunnel by SettingsRepository.splitTunnel.collectAsStateWithLifecycle()
     val excluded by SettingsRepository.excludedPackages.collectAsStateWithLifecycle()
     val logs by VpnManager.logs.collectAsStateWithLifecycle()
-    val sharedCount by SharedConfigRepository.sharedCount.collectAsStateWithLifecycle()
-    val sharedSyncing by SharedConfigRepository.syncing.collectAsStateWithLifecycle()
-    val sharedLastSyncAt by SharedConfigRepository.lastSyncAt.collectAsStateWithLifecycle()
+    val remote by RemoteConfigRepository.config.collectAsStateWithLifecycle()
+    val updatesSyncing by RemoteConfigRepository.syncing.collectAsStateWithLifecycle()
+    val updatesLastSyncAt by RemoteConfigRepository.lastSyncAt.collectAsStateWithLifecycle()
 
     var tab by remember { mutableStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     var showAppPicker by remember { mutableStateOf(false) }
-    var showAdmin by remember { mutableStateOf(false) }
+    var showGenerator by remember { mutableStateOf(false) }
+    var updateDismissed by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -66,11 +73,11 @@ fun BzuApp(onConnectRequested: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        SharedConfigRepository.init(context)
-        if (SharedConfigRepository.shouldAutoSync()) {
-            val before = ServerRepository.servers.value.size
-            val outcome = SharedConfigRepository.sync()
-            if (before == 0 && ServerRepository.servers.value.isNotEmpty()) message = outcome
+        RemoteConfigRepository.init(context)
+        ServerRepository.pruneExpired()
+        if (RemoteConfigRepository.shouldAutoSync()) {
+            RemoteConfigRepository.sync()
+            ServerRepository.pruneExpired()
         }
     }
 
@@ -83,6 +90,52 @@ fun BzuApp(onConnectRequested: () -> Unit) {
     }
 
     val selected = servers.firstOrNull { it.id == selectedId } ?: servers.firstOrNull()
+    val expired = selected?.isExpired() == true
+    val hasUsableConfig = selected != null && !expired
+    val updateRequired = remote.minVersionCode > BuildConfig.VERSION_CODE
+
+    fun openLink(url: String) {
+        runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.onFailure { message = "No app can open that link" }
+    }
+
+    fun startTunnel() {
+        when {
+            updateRequired -> {
+                updateDismissed = false
+                message = "Update BZU VPN to keep using it"
+            }
+
+            !hasUsableConfig && remote.requireConfig -> showGenerator = true
+
+            else -> onConnectRequested()
+        }
+    }
+
+    fun useCreatedServer(profile: ServerProfile) {
+        showGenerator = false
+        ServerRepository.pruneExpired()
+        ServerRepository.add(listOf(profile))
+        ServerRepository.select(profile.id)
+        message = if (profile.hasTrial) "Config created — trial started" else "Config created"
+        if (state.isUp) {
+            VpnManager.disconnect()
+            scope.launch {
+                var waited = 0
+                while (waited < 6_000 && VpnManager.state.value.status != VpnManager.Status.DISCONNECTED) {
+                    delay(200)
+                    waited += 200
+                }
+                onConnectRequested()
+            }
+        } else {
+            onConnectRequested()
+        }
+    }
 
     GradientBackdrop {
         Scaffold(
@@ -121,8 +174,10 @@ fun BzuApp(onConnectRequested: () -> Unit) {
                         state = state,
                         selected = selected,
                         serverCount = servers.size,
+                        trialHours = remote.trialHours,
+                        announcement = remote.announcement,
                         onToggle = {
-                            if (state.isUp) VpnManager.disconnect() else onConnectRequested()
+                            if (state.isUp) VpnManager.disconnect() else startTunnel()
                         },
                         onOpenServers = { tab = 1 },
                         onAddServer = {
@@ -132,6 +187,7 @@ fun BzuApp(onConnectRequested: () -> Unit) {
                         onOpenSettings = { tab = 2 },
                         onDismissError = { VpnManager.dismissError() },
                         onContactDeveloper = { Developer.openWhatsApp(context) },
+                        onCreateConfig = { showGenerator = true },
                     )
 
                     1 -> ServersScreen(
@@ -180,16 +236,17 @@ fun BzuApp(onConnectRequested: () -> Unit) {
                         onOpenAppPicker = { showAppPicker = true },
                         onShowLogs = { showLogs = true },
                         onShowHelp = { showHelp = true },
-                        sharedCount = sharedCount,
-                        sharedSyncing = sharedSyncing,
-                        sharedLastSyncAt = sharedLastSyncAt,
-                        onSyncShared = {
+                        trialHours = remote.trialHours,
+                        freeServerCount = remote.freeServers.size,
+                        updatesSyncing = updatesSyncing,
+                        updatesLastSyncAt = updatesLastSyncAt,
+                        onCheckUpdates = {
                             scope.launch {
-                                val result = SharedConfigRepository.sync(force = true)
-                                message = result
+                                val outcome = RemoteConfigRepository.sync(force = true)
+                                ServerRepository.pruneExpired()
+                                message = outcome
                             }
                         },
-                        onOpenAdmin = { showAdmin = true },
                         onContactDeveloper = { Developer.openWhatsApp(context) },
                     )
                 }
@@ -213,6 +270,20 @@ fun BzuApp(onConnectRequested: () -> Unit) {
         )
     }
 
+    if (showGenerator) {
+        GenerateConfigDialog(
+            trialHours = remote.trialHours,
+            allowWarp = remote.allowWarp,
+            freeServers = remote.freeServers,
+            onDismiss = { showGenerator = false },
+            onImportOwn = {
+                showGenerator = false
+                showAdd = true
+            },
+            onCreated = { profile -> useCreatedServer(profile) },
+        )
+    }
+
     if (showAppPicker) {
         AppPickerDialog(
             initial = excluded,
@@ -233,10 +304,32 @@ fun BzuApp(onConnectRequested: () -> Unit) {
         HelpDialog(onDismiss = { showHelp = false })
     }
 
-    if (showAdmin) {
-        AdminPanelDialog(
-            onDismiss = { showAdmin = false },
-            onMessage = { message = it },
+    if (updateRequired && !updateDismissed) {
+        AlertDialog(
+            onDismissRequest = { updateDismissed = true },
+            title = { Text(text = "Update required") },
+            text = {
+                Text(
+                    text = "A new version of BZU VPN is available. This build is no longer supported — " +
+                        "install the update to keep connecting.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    openLink(remote.updateUrl)
+                    updateDismissed = true
+                }) {
+                    Text(text = "Update now", color = BzuColors.Cyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { updateDismissed = true }) {
+                    Text(text = "Later", color = BzuColors.TextMid)
+                }
+            },
+            containerColor = BzuColors.Card,
+            titleContentColor = BzuColors.TextHi,
+            textContentColor = BzuColors.TextMid,
         )
     }
 }
