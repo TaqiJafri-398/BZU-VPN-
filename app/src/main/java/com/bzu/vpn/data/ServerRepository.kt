@@ -123,6 +123,33 @@ object ServerRepository {
         RefreshOutcome(updated, message)
     }
 
+    /**
+     * Re-applies the current trial length to configs already on the device, so
+     * that changing `trialHours` in `config/app.json` immediately extends (or
+     * removes the limit from) everyone's generated configs.
+     *
+     * Only ever extends: shortening the trial remotely does not cut short a config
+     * that is already in use.
+     */
+    fun applyTrialPolicy(trialMs: Long): Int {
+        val current = _servers.value
+        if (current.isEmpty()) return 0
+        var changed = 0
+        val updated = current.map { profile ->
+            if (profile.source != com.bzu.vpn.model.ServerProfile.SOURCE_GENERATED) return@map profile
+            val target = if (trialMs <= 0L) 0L else profile.addedAt + trialMs
+            val next = if (target <= 0L) 0L else maxOf(target, profile.expiresAt)
+            if (next == profile.expiresAt) {
+                profile
+            } else {
+                changed++
+                profile.copy(expiresAt = next)
+            }
+        }
+        if (changed > 0) commit(updated)
+        return changed
+    }
+
     /** Drops configs whose trial has run out. Returns how many were removed. */
     fun pruneExpired(now: Long = System.currentTimeMillis()): Int {
         val current = _servers.value

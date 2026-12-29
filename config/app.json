@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "announcement": "Welcome to BZU VPN! Tap CONNECT and the app will create your free WireGuard config.",
-  "trialHours": 24,
+  "trialHours": 168,
   "allowWarp": true,
   "allowFreeList": true,
   "requireConfig": true,
