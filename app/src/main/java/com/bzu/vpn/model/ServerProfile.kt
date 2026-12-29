@@ -16,6 +16,8 @@ data class ServerProfile(
     val config: String,
     val addedAt: Long,
     val source: String = SOURCE_MANUAL,
+    /** When this config stops working (trial). 0 = never expires. */
+    val expiresAt: Long = 0L,
 ) {
     /** `host:port` of the peer, used for display and quick sanity checks. */
     val endpoint: String
@@ -24,9 +26,19 @@ data class ServerProfile(
     val isSubscription: Boolean
         get() = source.startsWith(SOURCE_URL_PREFIX)
 
-    /** True for servers that the developer published to every install. */
+    /** True for servers that came from the developer's live config file. */
     val isShared: Boolean
-        get() = source == SOURCE_SHARED
+        get() = source == SOURCE_REMOTE
+
+    /** True when the config was generated in the app with a trial period. */
+    val hasTrial: Boolean
+        get() = expiresAt > 0L
+
+    fun remainingMs(now: Long = System.currentTimeMillis()): Long =
+        if (expiresAt <= 0L) Long.MAX_VALUE else (expiresAt - now).coerceAtLeast(0L)
+
+    fun isExpired(now: Long = System.currentTimeMillis()): Boolean =
+        expiresAt in 1L..now
 
     val subscriptionUrl: String?
         get() = if (isSubscription) source.removePrefix(SOURCE_URL_PREFIX) else null
@@ -38,12 +50,17 @@ data class ServerProfile(
         put("config", config)
         put("addedAt", addedAt)
         put("source", source)
+        put("expiresAt", expiresAt)
     }
 
     companion object {
         const val SOURCE_MANUAL = "manual"
         const val SOURCE_FILE = "file"
-        const val SOURCE_SHARED = "shared"
+        /** Published by the developer in config/app.json. */
+        const val SOURCE_REMOTE = "remote"
+
+        /** Generated inside the app (Cloudflare WARP or the developer's free list). */
+        const val SOURCE_GENERATED = "generated"
         const val SOURCE_URL_PREFIX = "url:"
 
         private val ENDPOINT_REGEX = Regex("(?im)^\\s*Endpoint\\s*=\\s*(\\S+)\\s*$")
@@ -55,6 +72,7 @@ data class ServerProfile(
             config = json.optString("config"),
             addedAt = json.optLong("addedAt", 0L),
             source = json.optString("source", SOURCE_MANUAL),
+            expiresAt = json.optLong("expiresAt", 0L),
         )
 
         fun create(
@@ -62,6 +80,7 @@ data class ServerProfile(
             config: String,
             source: String = SOURCE_MANUAL,
             flag: String = "\uD83C\uDF10",
+            expiresAt: Long = 0L,
         ): ServerProfile = ServerProfile(
             id = UUID.randomUUID().toString(),
             name = name,
@@ -69,6 +88,7 @@ data class ServerProfile(
             config = config,
             addedAt = System.currentTimeMillis(),
             source = source,
+            expiresAt = expiresAt,
         )
     }
 }

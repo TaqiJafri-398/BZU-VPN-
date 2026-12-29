@@ -46,6 +46,7 @@ import com.bzu.vpn.model.ServerProfile
 import com.bzu.vpn.ui.components.Panel
 import com.bzu.vpn.ui.components.SectionLabel
 import com.bzu.vpn.ui.theme.BzuColors
+import com.bzu.vpn.util.Format
 
 @Composable
 fun ServersScreen(
@@ -254,13 +255,18 @@ private fun ServerRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = if (server.isShared) {
-                        "Free server · " + server.endpoint.ifBlank { "shared by the developer" }
-                    } else {
-                        server.endpoint.ifBlank { "WireGuard peer" }
+                    text = when {
+                        server.isExpired() -> "Trial expired · create a new config"
+                        server.hasTrial -> "Trial · " + Format.trialLeft(server.remainingMs()) +
+                            " · " + server.endpoint.ifBlank { "WireGuard peer" }
+                        else -> server.endpoint.ifBlank { "WireGuard peer" }
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (server.isShared) BzuColors.Mint.copy(alpha = 0.9f) else BzuColors.TextLo,
+                    color = when {
+                        server.isExpired() -> BzuColors.Rose
+                        server.hasTrial -> BzuColors.Mint.copy(alpha = 0.9f)
+                        else -> BzuColors.TextLo
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

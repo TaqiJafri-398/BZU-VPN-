@@ -54,41 +54,32 @@ class AppPrefs(context: Context) {
             prefs.edit().putStringSet(KEY_EXCLUDED, value).apply()
         }
 
-    // ---------------------------------------------------------------- shared configs
+    // ---------------------------------------------------------------- live remote config
 
-    /** https URL of the config file the developer publishes for everyone. */
-    var sharedConfigUrl: String
-        get() = prefs.getString(KEY_SHARED_URL, null).orEmpty()
+    /** https URL of `config/app.json` — the developer's live settings file. */
+    var remoteConfigUrl: String
+        get() = prefs.getString(KEY_REMOTE_URL, null).orEmpty()
         set(value) {
-            prefs.edit().putString(KEY_SHARED_URL, value).apply()
+            prefs.edit().putString(KEY_REMOTE_URL, value).apply()
         }
 
-    var sharedAutoSync: Boolean
-        get() = prefs.getBoolean(KEY_SHARED_AUTO, true)
+    var remoteAutoSync: Boolean
+        get() = prefs.getBoolean(KEY_REMOTE_AUTO, true)
         set(value) {
-            prefs.edit().putBoolean(KEY_SHARED_AUTO, value).apply()
+            prefs.edit().putBoolean(KEY_REMOTE_AUTO, value).apply()
         }
 
-    var sharedLastSyncAt: Long
-        get() = prefs.getLong(KEY_SHARED_SYNCED_AT, 0L)
+    var remoteLastSyncAt: Long
+        get() = prefs.getLong(KEY_REMOTE_SYNCED_AT, 0L)
         set(value) {
-            prefs.edit().putLong(KEY_SHARED_SYNCED_AT, value).apply()
+            prefs.edit().putLong(KEY_REMOTE_SYNCED_AT, value).apply()
         }
 
-    // ---------------------------------------------------------------- admin panel
-
-    /** True when the developer unlocked the admin panel on this device. */
-    var adminSessionUnlocked: Boolean
-        get() = prefs.getBoolean(KEY_ADMIN_UNLOCKED, false)
+    /** Last downloaded copy of `config/app.json`, used while offline. */
+    var remoteConfigCache: String
+        get() = prefs.getString(KEY_REMOTE_CACHE, null).orEmpty()
         set(value) {
-            prefs.edit().putBoolean(KEY_ADMIN_UNLOCKED, value).apply()
-        }
-
-    /** GitHub token used to publish the shared config. Developer device only. */
-    var publishToken: String
-        get() = prefs.getString(KEY_PUBLISH_TOKEN, null).orEmpty()
-        set(value) {
-            prefs.edit().putString(KEY_PUBLISH_TOKEN, value).apply()
+            prefs.edit().putString(KEY_REMOTE_CACHE, value).apply()
         }
 
     private companion object {
@@ -98,10 +89,9 @@ class AppPrefs(context: Context) {
         const val KEY_AUTO_CONNECT = "auto_connect"
         const val KEY_SPLIT_TUNNEL = "split_tunnel"
         const val KEY_EXCLUDED = "excluded_packages"
-        const val KEY_SHARED_URL = "shared_config_url"
-        const val KEY_SHARED_AUTO = "shared_auto_sync"
-        const val KEY_SHARED_SYNCED_AT = "shared_synced_at"
-        const val KEY_ADMIN_UNLOCKED = "admin_unlocked"
-        const val KEY_PUBLISH_TOKEN = "publish_token"
+        const val KEY_REMOTE_URL = "remote_config_url"
+        const val KEY_REMOTE_AUTO = "remote_auto_sync"
+        const val KEY_REMOTE_SYNCED_AT = "remote_synced_at"
+        const val KEY_REMOTE_CACHE = "remote_config_cache"
     }
 }

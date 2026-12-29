@@ -41,11 +41,11 @@ fun SettingsScreen(
     onOpenAppPicker: () -> Unit,
     onShowLogs: () -> Unit,
     onShowHelp: () -> Unit,
-    sharedCount: Int = 0,
-    sharedSyncing: Boolean = false,
-    sharedLastSyncAt: Long = 0L,
-    onSyncShared: () -> Unit = {},
-    onOpenAdmin: () -> Unit = {},
+    trialHours: Int = 24,
+    freeServerCount: Int = 0,
+    updatesSyncing: Boolean = false,
+    updatesLastSyncAt: Long = 0L,
+    onCheckUpdates: () -> Unit = {},
     onContactDeveloper: () -> Unit = {},
 ) {
     Column(
@@ -135,17 +135,25 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(18.dp))
-        SectionLabel("Free servers for everyone")
+        SectionLabel("Live updates")
         Spacer(Modifier.height(8.dp))
         Panel(modifier = Modifier.fillMaxWidth()) {
             ActionRow(
-                title = when {
-                    sharedSyncing -> "Looking for servers…"
-                    sharedCount > 0 -> "$sharedCount free server(s) available"
-                    else -> "Get free servers"
-                },
-                subtitle = "Published by the developer · last checked ${checkedLabel(sharedLastSyncAt)}",
-                onClick = onSyncShared,
+                title = if (updatesSyncing) "Checking for updates…" else "Check for updates",
+                subtitle = "Live settings from the developer · last checked " +
+                    checkedLabel(updatesLastSyncAt),
+                onClick = onCheckUpdates,
+            )
+            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            Spacer(Modifier.height(10.dp))
+            DetailLine(
+                label = "Trial length",
+                value = if (trialHours > 0) "$trialHours hour(s)" else "no limit",
+            )
+            Spacer(Modifier.height(6.dp))
+            DetailLine(
+                label = "Free servers",
+                value = if (freeServerCount > 0) "$freeServerCount available" else "none published",
             )
         }
 
@@ -193,12 +201,6 @@ fun SettingsScreen(
                 title = "Contact ${Developer.CONTACT}",
                 subtitle = "Tap to open the WhatsApp chat",
                 onClick = onContactDeveloper,
-            )
-            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
-            ActionRow(
-                title = "Admin panel",
-                subtitle = "Developer sign-in · publish servers for every user",
-                onClick = onOpenAdmin,
             )
         }
 

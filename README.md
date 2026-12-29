@@ -23,14 +23,16 @@ Prebuilt, installable APKs are published on the [Releases page](https://github.c
 
 | File | Size | Notes |
 | --- | --- | --- |
-| `BZU-VPN-1.1.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
-| `BZU-VPN-1.1.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
+| `BZU-VPN-1.2.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
+| `BZU-VPN-1.2.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
 
 1. Open the download link on your phone and install the APK (allow "install unknown apps" for
    your browser/file manager when asked).
-2. Tap the power button and accept Android's VPN permission dialog — free servers
-   published by the developer are fetched automatically.
-3. Want your own server? **Servers → Add** imports a `.conf` file, pasted text or an
+2. Tap **CONNECT** — the app creates a free WireGuard config for you (Cloudflare WARP
+   or a server from the developer) and starts the tunnel. Accept Android's VPN
+   permission dialog when asked.
+3. Each generated config carries a trial countdown; press **Create new config** any time
+   to get a fresh one. You can still import your own `.conf`, paste text, or add an
    `https://` subscription link (see [docs/GET-CONFIGS.md](docs/GET-CONFIGS.md)).
 
 ## What it is
@@ -60,8 +62,10 @@ traffic ever goes anywhere except to the server *you* choose.
 | 📶 **Kill switch semantics** | Routes are installed through the VPN interface; when the tunnel is up, non-tunnel traffic is blocked by Android |
 | 🧾 **Local logs** | Handshake/connect log stored in memory — nothing is uploaded |
 | ✈️ **Always-on VPN ready** | Works with Android’s system Always-on VPN / lockdown mode |
-| 🌍 **Free servers built in** | The developer publishes configs to `servers/shared.conf`; every install syncs them automatically, so “install → connect” works with no import |
-| 🔐 **Admin panel** | Developer sign-in inside the app to publish/replace the shared servers (see [docs/ADMIN.md](docs/ADMIN.md)) |
+| ⚙️ **Create config in one tap** | The app generates the WireGuard key pair, registers a free Cloudflare WARP device (or takes a server from the developer) and builds a ready-to-use profile — nothing to download or paste |
+| ⏱️ **Trial countdown** | Every generated config shows the time left (`Trial · 23h 10m left`), and connecting is blocked once it expires until a new one is created |
+| 📡 **Live updates from GitHub** | `config/app.json` controls the announcement, trial length, free server list, whether connecting is allowed and the minimum app version — edit it on github.com and every install picks it up (see [docs/LIVE-UPDATES.md](docs/LIVE-UPDATES.md)) |
+| 🔒 **No config, no tunnel** | Without a config the connect button opens the "Create new config" sheet instead of pretending to connect |
 | 💬 **Contact the developer** | Settings → Developer → tap the number to open a WhatsApp chat |
 
 ## Build it
@@ -96,17 +100,17 @@ Or let CI do it: every push runs `.github/workflows/build-apk.yml` and uploads
 4. Switch servers from the Servers tab (reconnects automatically), refresh
    subscription links, or turn on split tunnelling in Settings.
 
-> **Where do the free servers come from?** The developer publishes them to
-> [`servers/shared.conf`](servers/shared.conf), which every install downloads
-> automatically (at most every 30 minutes, and on demand from
-> **Settings → Free servers for everyone**). You can still import anything you
-> like: a `.conf` file, pasted text, or an `https://` subscription link.
+> **Where do the free servers come from?** From inside the app: tap **CONNECT** (or
+> **Create new config**) and it generates one for you — a free Cloudflare WARP
+> registration, or a server the developer listed in [`config/app.json`](config/app.json).
+> Generated configs carry a trial countdown; create a new one when it runs out.
+> You can always import your own `.conf` file, paste text, or add an `https://`
+> subscription link instead.
 >
-> Want to run your own instead? Two scripts in this repo produce a real, working
-> config in about a minute:
+> Want to run your own server? Two scripts in this repo produce a real config:
 >
 > ```bash
-> bash scripts/get-warp-config.sh            # free Cloudflare WARP, no server
+> bash scripts/get-warp-config.sh             # free Cloudflare WARP, no server
 > sudo bash scripts/setup-wireguard-server.sh # your own VPS
 > ```
 >
@@ -122,11 +126,9 @@ Or let CI do it: every push runs `.github/workflows/build-apk.yml` and uploads
 | Institute | Student at FVS BZU Multan |
 | Email | [taqijafri398@gmail.com](mailto:taqijafri398@gmail.com) |
 
-The in-app **admin panel** (Settings → Developer → Admin panel) lets the developer
-publish WireGuard configs for every user, with the login kept out of the UI and the
-GitHub publish token stored only on the developer's device.
-How it works, how to create the token, and the privacy caveats of sharing a config:
-**[docs/ADMIN.md](docs/ADMIN.md)**.
+Live control of installed apps: **[docs/LIVE-UPDATES.md](docs/LIVE-UPDATES.md)** —
+edit [`config/app.json`](config/app.json) on github.com to change the announcement,
+the trial length, the free server list, or to force an update. No APK needed.
 
 ## Project structure
 

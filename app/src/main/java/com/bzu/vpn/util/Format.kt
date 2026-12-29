@@ -24,6 +24,20 @@ object Format {
 
     fun speed(bytesPerSecond: Long): String = bytes(bytesPerSecond) + "/s"
 
+    /** Compact "2d 4h" / "3h 12m" label for a trial countdown. */
+    fun trialLeft(millis: Long): String {
+        if (millis <= 0L) return "expired"
+        val totalMinutes = millis / 60_000L
+        val days = totalMinutes / 1_440L
+        val hours = (totalMinutes % 1_440L) / 60L
+        val minutes = totalMinutes % 60L
+        return when {
+            days > 0L -> "${days}d ${hours}h left"
+            hours > 0L -> "${hours}h ${minutes}m left"
+            else -> "${minutes}m left"
+        }
+    }
+
     /** `HH:MM:SS` for a duration given in milliseconds. */
     fun duration(millis: Long): String {
         val total = (millis / 1000L).coerceAtLeast(0L)

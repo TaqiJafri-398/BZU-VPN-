@@ -211,21 +211,22 @@ fun HelpDialog(onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
             ) {
                 Text(
-                    text = "Free servers, honestly",
+                    text = "Free configs, one tap",
                     style = MaterialTheme.typography.titleLarge,
                     color = BzuColors.TextHi,
                 )
                 Spacer(Modifier.height(10.dp))
                 Paragraph(
-                    "WireGuard is a protocol, not a network. BZU VPN gives you the tunnel, the " +
-                        "kill switch and full speed — but the app needs a server to connect to, and " +
-                        "servers are machines someone has to pay for and keep running. That is why no " +
-                        "list of \"free forever\" servers is bundled here: keys that ship inside an APK " +
-                        "are usually expired, overloaded or not yours to use.",
+                    "You do not need a config file from anywhere. Tap CONNECT (or Create new " +
+                        "config) on the home screen: the app generates a WireGuard key pair on the " +
+                        "device, registers a free Cloudflare WARP device over https, and builds the " +
+                        "profile for you. Each config carries a trial countdown, and you can create a " +
+                        "new one whenever it runs out.",
                 )
                 Spacer(Modifier.height(12.dp))
-                Heading("Good ways to get a config")
-                Bullet("Your own server", "Install wg-easy or wg-quick on a €3 VPS, or use the free tiers of Oracle Cloud / Fly.io / any panel. Export the client config and import it here. Fastest and truly private.")
+                Heading("Other ways to get a config")
+                Bullet("WireGuard server from the developer", "When a server is published in config/app.json, pick it in the Create new config sheet — same one-tap flow, trial countdown included.")
+                Bullet("Your own server", "Install wg-quick on a €3 VPS (scripts/setup-wireguard-server.sh does it for you), or use the free tiers of Oracle Cloud. Export the client config and import it here. Fastest and truly private.")
                 Bullet("Free trials and community panels", "Many providers hand out a WireGuard config for free trials, and community panels publish subscription links. Import the .conf or add the https subscription link, then use Refresh in the Servers tab when it changes.")
                 Bullet("An existing VPN subscription", "If you already pay for a VPN that supports WireGuard, download its official config file and import it — BZU VPN will run it natively over UDP.")
                 Spacer(Modifier.height(12.dp))
