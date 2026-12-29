@@ -23,7 +23,7 @@ URL the app reads:
 {
   "schema": 1,
   "announcement": "Welcome to BZU VPN! Tap CONNECT and the app will create your free WireGuard config.",
-  "trialHours": 24,
+  "trialHours": 168,
   "allowWarp": true,
   "allowFreeList": true,
   "requireConfig": true,
@@ -36,7 +36,7 @@ URL the app reads:
 | Field | What it does |
 | --- | --- |
 | `announcement` | Message shown in a card on the home screen. Empty string hides it. Use it for news, maintenance warnings, "new server added", offers… |
-| `trialHours` | How long a config created in the app stays valid. `24` = one day, `0` = never expires. The app shows a live countdown and refuses to connect once it runs out. |
+| `trialHours` | How long a config created in the app stays valid. `168` = **7 days** (current default), `720` = 30 days, `2160` = 90 days, `8760` = 1 year, `0` = never expires. The app shows a live countdown and refuses to connect once it runs out. Changing this value **extends the configs already on users' devices** (it never shortens one that is already running), so nobody has to create a new config just because you tuned the policy. |
 | `allowWarp` | `true` → the one-tap **Cloudflare WARP** generator is offered. Set `false` to force users onto your own servers (or during a Cloudflare outage). |
 | `allowFreeList` | `true` → the generator offers the servers from `freeServers`. |
 | `requireConfig` | `true` → the tunnel cannot start until the user has created (or imported) a config. Tapping connect opens the "Create new config" sheet. |
@@ -78,9 +78,11 @@ on your VPS prints a ready config (see [GET-CONFIGS.md](GET-CONFIGS.md)).
 "announcement": "New Dubai server added — tap Create config to try it!"
 ```
 
-**Make trials shorter**
+**Make trials longer or shorter**
 ```json
-"trialHours": 6
+"trialHours": 720     // 30 days
+"trialHours": 2160    // 90 days
+"trialHours": 0       // never expires
 ```
 
 **Force an update after a bad release**

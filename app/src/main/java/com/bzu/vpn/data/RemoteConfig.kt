@@ -14,7 +14,7 @@ data class RemoteConfig(
     /** Optional message shown on the home screen. Empty = no banner. */
     val announcement: String = "",
     /** How long a config created inside the app stays valid. 0 = unlimited. */
-    val trialHours: Int = 24,
+    val trialHours: Int = DEFAULT_TRIAL_HOURS,
     /** Offer the one-tap Cloudflare WARP generator. */
     val allowWarp: Boolean = true,
     /** Offer the free WireGuard servers listed below. */
@@ -34,6 +34,9 @@ data class RemoteConfig(
         get() = trialHours.coerceIn(0, 24 * 365).toLong() * 3_600_000L
 
     companion object {
+        /** 7 days — changed from 24 h; can be any value up to a year in app.json. */
+        const val DEFAULT_TRIAL_HOURS = 168
+
         const val DEFAULT_UPDATE_URL =
             "https://github.com/TaqiJafri-398/BZU-VPN-/releases/latest"
 
@@ -57,7 +60,7 @@ data class RemoteConfig(
             }
             return RemoteConfig(
                 announcement = root.optString("announcement").trim(),
-                trialHours = root.optInt("trialHours", 24).coerceIn(0, 24 * 365),
+                trialHours = root.optInt("trialHours", DEFAULT_TRIAL_HOURS).coerceIn(0, 24 * 365),
                 allowWarp = root.optBoolean("allowWarp", true),
                 allowFreeList = root.optBoolean("allowFreeList", true),
                 requireConfig = root.optBoolean("requireConfig", true),

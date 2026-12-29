@@ -52,7 +52,10 @@ object RemoteConfigRepository {
         _lastSyncAt.value = storage.remoteLastSyncAt
         val cached = storage.remoteConfigCache
         if (cached.isNotBlank()) {
-            runCatching { RemoteConfig.fromJson(cached) }.getOrNull()?.let { _config.value = it }
+            runCatching { RemoteConfig.fromJson(cached) }.getOrNull()?.let { parsed ->
+                _config.value = parsed
+                ServerRepository.applyTrialPolicy(parsed.trialMs)
+            }
         }
     }
 
@@ -73,6 +76,7 @@ object RemoteConfigRepository {
             val body = fetchText(withCacheBuster(target))
             val parsed = RemoteConfig.fromJson(body)
             _config.value = parsed
+            ServerRepository.applyTrialPolicy(parsed.trialMs)
             _lastError.value = null
             val now = System.currentTimeMillis()
             _lastSyncAt.value = now

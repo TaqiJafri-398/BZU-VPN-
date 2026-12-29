@@ -23,8 +23,8 @@ Prebuilt, installable APKs are published on the [Releases page](https://github.c
 
 | File | Size | Notes |
 | --- | --- | --- |
-| `BZU-VPN-1.2.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
-| `BZU-VPN-1.2.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
+| `BZU-VPN-1.3.0-release.apk` | ~15 MB | R8-minified, all ABIs, signed with a CI debug key |
+| `BZU-VPN-1.3.0-debug.apk` | ~25 MB | Debug build (`com.bzu.vpn.debug`), useful for logging |
 
 1. Open the download link on your phone and install the APK (allow "install unknown apps" for
    your browser/file manager when asked).
@@ -63,7 +63,7 @@ traffic ever goes anywhere except to the server *you* choose.
 | 🧾 **Local logs** | Handshake/connect log stored in memory — nothing is uploaded |
 | ✈️ **Always-on VPN ready** | Works with Android’s system Always-on VPN / lockdown mode |
 | ⚙️ **Create config in one tap** | The app generates the WireGuard key pair, registers a free Cloudflare WARP device (or takes a server from the developer) and builds a ready-to-use profile — nothing to download or paste |
-| ⏱️ **Trial countdown** | Every generated config shows the time left (`Trial · 23h 10m left`), and connecting is blocked once it expires until a new one is created |
+| ⏱️ **Trial countdown** | Every generated config shows the time left (`Trial · 6d 23h left`, default 7 days — one line in `config/app.json` makes it 30 days, 90 days or unlimited), and connecting is blocked once it expires until a new one is created |
 | 📡 **Live updates from GitHub** | `config/app.json` controls the announcement, trial length, free server list, whether connecting is allowed and the minimum app version — edit it on github.com and every install picks it up (see [docs/LIVE-UPDATES.md](docs/LIVE-UPDATES.md)) |
 | 🔒 **No config, no tunnel** | Without a config the connect button opens the "Create new config" sheet instead of pretending to connect |
 | 💬 **Contact the developer** | Settings → Developer → tap the number to open a WhatsApp chat |
