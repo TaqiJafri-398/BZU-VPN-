@@ -36,6 +36,9 @@ object ConfigFactory {
 
     private const val TIMEOUT_MS = 25_000
 
+    /** Cloudflare accepts several device types; the first working one wins. */
+    private val DEVICE_TYPES = listOf("Android", "Linux")
+
     suspend fun cloudflareWarp(trialMs: Long): Result<ServerProfile> =
         withContext(Dispatchers.IO) { runCatching { registerWarp(trialMs) } }
 
@@ -52,6 +55,18 @@ object ConfigFactory {
     }
 
     private fun registerWarp(trialMs: Long): ServerProfile {
+        var lastFailure: Throwable? = null
+        DEVICE_TYPES.forEach { deviceType ->
+            try {
+                return registerWarpOnce(trialMs, deviceType)
+            } catch (t: Throwable) {
+                lastFailure = t
+            }
+        }
+        throw lastFailure ?: IllegalStateException("Cloudflare did not answer")
+    }
+
+    private fun registerWarpOnce(trialMs: Long, deviceType: String): ServerProfile {
         val keyPair = KeyPair()
         val privateKey = keyPair.privateKey.toBase64()
         val publicKey = keyPair.publicKey.toBase64()
@@ -61,7 +76,7 @@ object ConfigFactory {
             put("install_id", "")
             put("warp_enabled", true)
             put("tos", isoTimestamp())
-            put("type", "Android")
+            put("type", deviceType)
             put("locale", "en_US")
         }
 
